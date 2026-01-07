@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>할일 목록</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+        }
+
+        .todo-container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 32px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        #todoInput {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        #todoInput:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        #addButton {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #addButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        #addButton:active {
+            transform: translateY(0);
+        }
+
+        .todo-list {
+            list-style: none;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .todo-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .todo-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .todo-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .todo-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .todo-item:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+        }
+
+        .todo-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #667eea;
+            flex-shrink: 0;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+            word-break: break-word;
+            transition: all 0.3s ease;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .delete-button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+        }
+
+        .delete-button:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+        }
+
+        .delete-button:active {
+            transform: scale(0.95);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-buttons {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+            display: flex;
+            justify-content: center;
+        }
+
+        .clear-completed-button {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clear-completed-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .clear-completed-button:active {
+            transform: translateY(0);
+        }
+
+        .clear-completed-button:disabled {
+            background: #e0e0e0;
+            color: #9e9e9e;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .clear-completed-button:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .ranking-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .ranking-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .ranking-title {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .level-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 18px;
+            backdrop-filter: blur(10px);
+        }
+
+        .exp-bar-container {
+            margin-bottom: 15px;
+        }
+
+        .exp-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .exp-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .exp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+        }
+
+        .ranking-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .ranking-stat {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .ranking-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .ranking-stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .rank-icon {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .rank-bronze { color: #cd7f32; }
+        .rank-silver { color: #c0c0c0; }
+        .rank-gold { color: #ffd700; }
+        .rank-platinum { color: #e5e4e2; }
+        .rank-diamond { color: #b9f2ff; }
+
+        .bonus-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+            font-weight: 700;
+            font-size: 18px;
+            z-index: 1000;
+            display: none;
+            animation: bonusPop 0.5s ease;
+            text-align: center;
+        }
+
+        .bonus-notification.show {
+            display: block;
+        }
+
+        @keyframes bonusPop {
+            0% {
+                opacity: 0;
+                transform: translateX(100px) scale(0.8);
+            }
+            50% {
+                transform: translateX(0) scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        .bonus-icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .bonus-text {
+            font-size: 16px;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .help-button {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .help-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
+        }
+
+        .rank-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .rank-modal.show {
+            display: flex;
+        }
+
+        .rank-modal-content {
+            background: #6a80a3;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+            color: white;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .rank-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .rank-modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rank-modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .rank-modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .rank-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .rank-table-row {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.3s ease;
+        }
+
+        .rank-table-row:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .rank-table-row:last-child {
+            border-bottom: none;
+        }
+
+        .rank-table-cell {
+            padding: 18px 15px;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        .rank-table-cell:first-child {
+            font-weight: 700;
+            width: 30%;
+        }
+
+        .rank-table-cell:nth-child(2) {
+            width: 25%;
+            text-align: center;
+        }
+
+        .rank-table-cell:last-child {
+            width: 45%;
+        }
+
+        .rank-table-header {
+            background: rgba(255, 255, 255, 0.15);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .rank-icon-cell {
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .rank-modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .rank-modal-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .rank-modal-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .rank-modal-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .todo-container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .input-section {
+                flex-direction: column;
+            }
+
+            #addButton {
+                width: 100%;
+            }
+
+            .ranking-section {
+                padding: 20px;
+            }
+
+            .ranking-title {
+                font-size: 18px;
+            }
+
+            .level-badge {
+                font-size: 16px;
+                padding: 6px 12px;
+            }
+
+            .ranking-info {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .ranking-stat-value {
+                font-size: 20px;
+            }
+
+            .bonus-notification {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                padding: 15px 20px;
+                font-size: 16px;
+            }
+
+            .bonus-icon {
+                font-size: 28px;
+            }
+
+            .clear-completed-button {
+                padding: 10px 20px;
+                font-size: 14px;
+                width: 100%;
+            }
+
+            .rank-modal-content {
+                padding: 25px 20px;
+                max-width: 95%;
+            }
+
+            .rank-modal-title {
+                font-size: 22px;
+            }
+
+            .rank-table-cell {
+                padding: 12px 8px;
+                font-size: 14px;
+            }
+
+            .rank-table-header .rank-table-cell {
+                font-size: 16px;
+            }
+
+            .rank-icon-cell {
+                font-size: 24px;
+            }
+
+            .help-button {
+                width: 20px;
+                height: 20px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="todo-container">
+        <h1>
+            <span>📝</span>
+            할일 목록
+        </h1>
+        
+        <div class="ranking-section">
+            <div class="ranking-header">
+                <div class="ranking-title">
+                    <span>🏆</span>
+                    <span>내 랭킹</span>
+                    <button class="help-button" id="helpButton" onclick="showRankModal()" title="등급표 보기">?</button>
+                </div>
+                <div class="level-badge" id="levelBadge">Lv.1</div>
+            </div>
+            <div class="exp-bar-container">
+                <div class="exp-label">
+                    <span>경험치</span>
+                    <span id="expText">0 / 100</span>
+                </div>
+                <div class="exp-bar">
+                    <div class="exp-bar-fill" id="expBarFill" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="ranking-info">
+                <div class="ranking-stat">
+                    <div class="rank-icon" id="rankIcon">🥉</div>
+                    <div class="ranking-stat-value" id="rankName">브론즈</div>
+                    <div class="ranking-stat-label">현재 등급</div>
+                </div>
+                <div class="ranking-stat">
+                    <div class="ranking-stat-value" id="totalExp">0</div>
+                    <div class="ranking-stat-label">총 경험치</div>
+                </div>
+                <div class="ranking-stat">
+                    <div class="ranking-stat-value" id="completedTodos">0</div>
+                    <div class="ranking-stat-label">완료한 할일</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <input 
+                type="text" 
+                id="todoInput" 
+                placeholder="새로운 할일을 입력하세요..."
+                autocomplete="off"
+            >
+            <button id="addButton">추가</button>
+        </div>
+
+        <ul class="todo-list" id="todoList">
+            <li class="empty-state">
+                <div class="empty-state-icon">✨</div>
+                <div class="empty-state-text">할일이 없습니다.<br>새로운 할일을 추가해보세요!</div>
+            </li>
+        </ul>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span>전체:</span>
+                <span id="totalCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>완료:</span>
+                <span id="completedCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>남은 일:</span>
+                <span id="remainingCount">0</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="clear-completed-button" id="clearCompletedButton" onclick="clearCompletedTodos()">
+                <span>🗑️</span>
+                <span>완료된 목록 일괄 삭제</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="bonus-notification" id="bonusNotification">
+        <div class="bonus-icon">🎉</div>
+        <div>보너스 +50점!</div>
+        <div class="bonus-text">할일 10개 달성!</div>
+    </div>
+
+    <div class="rank-modal" id="rankModal" onclick="closeRankModalOnBackdrop(event)">
+        <div class="rank-modal-content" onclick="event.stopPropagation()">
+            <div class="rank-modal-header">
+                <div class="rank-modal-title">
+                    <span>🏆</span>
+                    <span>등급표</span>
+                </div>
+                <button class="rank-modal-close" onclick="closeRankModal()">×</button>
+            </div>
+            <table class="rank-table">
+                <thead>
+                    <tr class="rank-table-row rank-table-header">
+                        <th class="rank-table-cell">등급</th>
+                        <th class="rank-table-cell">아이콘</th>
+                        <th class="rank-table-cell">레벨 범위</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="rank-table-row">
+                        <td class="rank-table-cell">브론즈</td>
+                        <td class="rank-table-cell rank-icon-cell">🥉</td>
+                        <td class="rank-table-cell">레벨 1 ~ 4</td>
+                    </tr>
+                    <tr class="rank-table-row">
+                        <td class="rank-table-cell">실버</td>
+                        <td class="rank-table-cell rank-icon-cell">🥈</td>
+                        <td class="rank-table-cell">레벨 5 ~ 9</td>
+                    </tr>
+                    <tr class="rank-table-row">
+                        <td class="rank-table-cell">골드</td>
+                        <td class="rank-table-cell rank-icon-cell">🥇</td>
+                        <td class="rank-table-cell">레벨 10 ~ 14</td>
+                    </tr>
+                    <tr class="rank-table-row">
+                        <td class="rank-table-cell">플래티넘</td>
+                        <td class="rank-table-cell rank-icon-cell">💎</td>
+                        <td class="rank-table-cell">레벨 15 ~ 19</td>
+                    </tr>
+                    <tr class="rank-table-row">
+                        <td class="rank-table-cell">다이아몬드</td>
+                        <td class="rank-table-cell rank-icon-cell">💠</td>
+                        <td class="rank-table-cell">레벨 20 이상</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 할일 데이터 저장
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        let todoIdCounter = parseInt(localStorage.getItem('todoIdCounter')) || 0;
+        let userStats = JSON.parse(localStorage.getItem('userStats')) || {
+            totalExp: 0,
+            level: 1,
+            completedCount: 0,
+            lastBonusMilestone: 0 // 마지막으로 보너스를 받은 완료 개수
+        };
+
+        // DOM 요소
+        const todoInput = document.getElementById('todoInput');
+        const addButton = document.getElementById('addButton');
+        const todoList = document.getElementById('todoList');
+        const totalCount = document.getElementById('totalCount');
+        const completedCount = document.getElementById('completedCount');
+        const remainingCount = document.getElementById('remainingCount');
+        
+        // 랭킹 관련 DOM 요소
+        const levelBadge = document.getElementById('levelBadge');
+        const expText = document.getElementById('expText');
+        const expBarFill = document.getElementById('expBarFill');
+        const rankIcon = document.getElementById('rankIcon');
+        const rankName = document.getElementById('rankName');
+        const totalExp = document.getElementById('totalExp');
+        const completedTodos = document.getElementById('completedTodos');
+
+        // 할일 추가 함수
+        function addTodo() {
+            const text = todoInput.value.trim();
+            
+            if (text === '') {
+                todoInput.focus();
+                return;
+            }
+
+            const todo = {
+                id: todoIdCounter++,
+                text: text,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            todos.push(todo);
+            saveTodos();
+            renderTodos();
+            todoInput.value = '';
+            todoInput.focus();
+        }
+
+        // 할일 삭제 함수
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            saveTodos();
+            renderTodos();
+            updateClearButton();
+        }
+
+        // 완료된 할일 일괄 삭제 함수
+        function clearCompletedTodos() {
+            const completedCount = todos.filter(t => t.completed).length;
+            
+            if (completedCount === 0) {
+                return;
+            }
+
+            // 완료된 할일만 필터링하여 제거
+            todos = todos.filter(todo => !todo.completed);
+            
+            saveTodos();
+            renderTodos();
+            updateRanking();
+            updateClearButton();
+        }
+
+        // 일괄 삭제 버튼 상태 업데이트 함수
+        function updateClearButton() {
+            const clearButton = document.getElementById('clearCompletedButton');
+            const hasCompleted = todos.some(todo => todo.completed);
+            
+            if (clearButton) {
+                clearButton.disabled = !hasCompleted;
+            }
+        }
+
+        // 할일 완료 상태 토글 함수
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                const wasCompleted = todo.completed;
+                todo.completed = !todo.completed;
+                
+                // 완료 시 경험치 추가, 취소 시 경험치 차감
+                if (todo.completed && !wasCompleted) {
+                    addExp(10); // 할일 완료 시 10 경험치
+                    userStats.completedCount++;
+                    
+                    // 10개 단위 보너스 체크
+                    checkBonusMilestone();
+                } else if (!todo.completed && wasCompleted) {
+                    addExp(-10); // 완료 취소 시 경험치 차감
+                    userStats.completedCount = Math.max(0, userStats.completedCount - 1);
+                    
+                    // 완료 취소 시 보너스 마일스톤 조정
+                    const currentMilestone = Math.floor(userStats.completedCount / 10);
+                    if (userStats.lastBonusMilestone > currentMilestone) {
+                        userStats.lastBonusMilestone = currentMilestone;
+                    }
+                }
+                
+                saveTodos();
+                saveUserStats();
+                renderTodos();
+                updateRanking();
+            }
+        }
+
+        // 보너스 마일스톤 체크 함수
+        function checkBonusMilestone() {
+            const currentMilestone = Math.floor(userStats.completedCount / 10);
+            
+            // 10개 단위로 달성했는지 확인
+            if (currentMilestone > userStats.lastBonusMilestone && userStats.completedCount > 0) {
+                // 보너스 경험치 추가
+                addExp(50);
+                userStats.lastBonusMilestone = currentMilestone;
+                
+                // 보너스 알림 표시
+                showBonusNotification();
+            }
+        }
+
+        // 보너스 알림 표시 함수
+        function showBonusNotification() {
+            const bonusNotification = document.getElementById('bonusNotification');
+            bonusNotification.classList.add('show');
+            
+            // 3초 후 자동으로 숨김
+            setTimeout(() => {
+                bonusNotification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 경험치 추가 함수
+        function addExp(amount) {
+            userStats.totalExp = Math.max(0, userStats.totalExp + amount);
+            checkLevelUp();
+        }
+
+        // 레벨업 체크 함수
+        function checkLevelUp() {
+            const expNeeded = getExpForLevel(userStats.level);
+            if (userStats.totalExp >= expNeeded) {
+                userStats.level++;
+                // 레벨업 애니메이션 효과
+                levelBadge.style.transform = 'scale(1.2)';
+                levelBadge.style.transition = 'transform 0.3s ease';
+                setTimeout(() => {
+                    levelBadge.style.transform = 'scale(1)';
+                }, 300);
+            }
+        }
+
+        // 레벨별 필요 경험치 계산
+        function getExpForLevel(level) {
+            return level * 100; // 레벨당 100 경험치씩 증가
+        }
+
+        // 현재 레벨의 경험치 진행도 계산
+        function getCurrentLevelExp() {
+            const prevLevelExp = getExpForLevel(userStats.level - 1);
+            const currentLevelExp = getExpForLevel(userStats.level);
+            const expInCurrentLevel = userStats.totalExp - prevLevelExp;
+            const expNeededForCurrentLevel = currentLevelExp - prevLevelExp;
+            return {
+                current: expInCurrentLevel,
+                needed: expNeededForCurrentLevel,
+                percentage: (expInCurrentLevel / expNeededForCurrentLevel) * 100
+            };
+        }
+
+        // 등급 시스템
+        function getRank(level) {
+            if (level < 5) return { name: '브론즈', icon: '🥉', class: 'rank-bronze' };
+            if (level < 10) return { name: '실버', icon: '🥈', class: 'rank-silver' };
+            if (level < 15) return { name: '골드', icon: '🥇', class: 'rank-gold' };
+            if (level < 20) return { name: '플래티넘', icon: '💎', class: 'rank-platinum' };
+            return { name: '다이아몬드', icon: '💠', class: 'rank-diamond' };
+        }
+
+        // 랭킹 업데이트 함수
+        function updateRanking() {
+            const rank = getRank(userStats.level);
+            const expInfo = getCurrentLevelExp();
+            
+            levelBadge.textContent = `Lv.${userStats.level}`;
+            expText.textContent = `${expInfo.current} / ${expInfo.needed}`;
+            expBarFill.style.width = `${Math.min(100, Math.max(0, expInfo.percentage))}%`;
+            
+            rankIcon.textContent = rank.icon;
+            rankIcon.className = `rank-icon ${rank.class}`;
+            rankName.textContent = rank.name;
+            rankName.className = `ranking-stat-value ${rank.class}`;
+            
+            totalExp.textContent = userStats.totalExp;
+            completedTodos.textContent = userStats.completedCount;
+        }
+
+        // 사용자 통계 저장
+        function saveUserStats() {
+            localStorage.setItem('userStats', JSON.stringify(userStats));
+        }
+
+        // 할일 목록 렌더링 함수
+        function renderTodos() {
+            if (todos.length === 0) {
+                todoList.innerHTML = `
+                    <li class="empty-state">
+                        <div class="empty-state-icon">✨</div>
+                        <div class="empty-state-text">할일이 없습니다.<br>새로운 할일을 추가해보세요!</div>
+                    </li>
+                `;
+            } else {
+                todoList.innerHTML = todos.map(todo => `
+                    <li class="todo-item ${todo.completed ? 'completed' : ''}">
+                        <input 
+                            type="checkbox" 
+                            class="todo-checkbox" 
+                            ${todo.completed ? 'checked' : ''}
+                            onchange="toggleTodo(${todo.id})"
+                        >
+                        <span class="todo-text">${escapeHtml(todo.text)}</span>
+                        <button class="delete-button" onclick="deleteTodo(${todo.id})">삭제</button>
+                    </li>
+                `).join('');
+            }
+
+            updateStats();
+            updateClearButton();
+        }
+
+        // 통계 업데이트 함수
+        function updateStats() {
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+            const remaining = total - completed;
+
+            totalCount.textContent = total;
+            completedCount.textContent = completed;
+            remainingCount.textContent = remaining;
+        }
+
+        // HTML 이스케이프 함수 (XSS 방지)
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 로컬 스토리지에 저장
+        function saveTodos() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+            localStorage.setItem('todoIdCounter', todoIdCounter.toString());
+        }
+
+        // 이벤트 리스너
+        addButton.addEventListener('click', addTodo);
+
+        todoInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        // 등급표 모달 열기 함수
+        function showRankModal() {
+            const rankModal = document.getElementById('rankModal');
+            if (rankModal) {
+                rankModal.classList.add('show');
+            }
+        }
+
+        // 등급표 모달 닫기 함수
+        function closeRankModal() {
+            const rankModal = document.getElementById('rankModal');
+            if (rankModal) {
+                rankModal.classList.remove('show');
+            }
+        }
+
+        // 배경 클릭 시 모달 닫기
+        function closeRankModalOnBackdrop(event) {
+            if (event.target.id === 'rankModal') {
+                closeRankModal();
+            }
+        }
+
+        // ESC 키로 모달 닫기
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeRankModal();
+            }
+        });
+
+        // 전역 함수로 만들기 (인라인 이벤트 핸들러에서 사용하기 위해)
+        window.toggleTodo = toggleTodo;
+        window.deleteTodo = deleteTodo;
+        window.clearCompletedTodos = clearCompletedTodos;
+        window.showRankModal = showRankModal;
+        window.closeRankModal = closeRankModal;
+        window.closeRankModalOnBackdrop = closeRankModalOnBackdrop;
+
+        // 초기 렌더링
+        renderTodos();
+        updateRanking();
+        updateClearButton();
+        
+        // 완료된 할일 개수 동기화 (기존 데이터와의 호환성)
+        const currentCompleted = todos.filter(t => t.completed).length;
+        if (userStats.completedCount === 0 && currentCompleted > 0) {
+            userStats.completedCount = currentCompleted;
+            
+            // 기본 경험치 계산 (할일당 10점)
+            let baseExp = currentCompleted * 10;
+            
+            // 보너스 경험치 계산 (10개 단위당 50점)
+            const bonusMilestones = Math.floor(currentCompleted / 10);
+            const bonusExp = bonusMilestones * 50;
+            
+            userStats.totalExp = baseExp + bonusExp;
+            userStats.lastBonusMilestone = bonusMilestones;
+            
+            checkLevelUp();
+            saveUserStats();
+            updateRanking();
+        } else if (userStats.lastBonusMilestone === undefined) {
+            // 기존 데이터에 lastBonusMilestone이 없는 경우 초기화
+            userStats.lastBonusMilestone = Math.floor(userStats.completedCount / 10);
+            saveUserStats();
+        }
+    </script>
+</body>
+</html>
